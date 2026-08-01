@@ -272,19 +272,7 @@ function showMobilePage(pageIndex) {
     }
   });
   
-  // Update book height to match active page content
-  updateBookHeight();
-}
-
-function updateBookHeight() {
-  const activePage = DOM.pages[AppState.currentPage];
-  if (activePage) {
-    // Use setTimeout to ensure content is rendered
-    setTimeout(() => {
-      const pageHeight = activePage.scrollHeight;
-      DOM.book.style.minHeight = Math.max(pageHeight, 550) + 'px';
-    }, 50);
-  }
+  // No height manipulation needed - CSS flow handles it automatically
 }
 
 // ============================================
@@ -328,8 +316,10 @@ function prepareFlipAnimation(currentPage, nextPage, direction) {
   currentPage.style.willChange = 'transform, opacity';
   nextPage.style.willChange = 'transform, opacity';
   
-  // Pages are already absolutely positioned, just need to make them visible
-  // The CSS classes will handle the rest
+  // Flow-based positioning setup:
+  // - currentPage stays position: relative (keeps .book sized correctly)
+  // - nextPage becomes position: absolute (overlays for visual flip)
+  // CSS animation classes will handle display and positioning
 }
 
 function executeFlipAnimation(currentPage, nextPage, direction, currentIdx, nextIdx) {
@@ -347,10 +337,13 @@ function executeFlipAnimation(currentPage, nextPage, direction, currentIdx, next
   
   // Listen for animation end
   const handleAnimationEnd = (event) => {
-    // Check for fade animation names
-    const isFadeAnimation = ['fadeIn', 'fadeOut'].includes(event.animationName);
+    // Check for page flip animation names
+    const isPageFlipAnimation = [
+      'pageFlipForwardOut', 'pageFlipForwardIn',
+      'pageFlipBackwardOut', 'pageFlipBackwardIn'
+    ].includes(event.animationName);
     
-    if (event.target === nextPage && isFadeAnimation) {
+    if (event.target === nextPage && isPageFlipAnimation) {
       cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx);
       nextPage.removeEventListener('animationend', handleAnimationEnd);
     }
@@ -358,12 +351,12 @@ function executeFlipAnimation(currentPage, nextPage, direction, currentIdx, next
   
   nextPage.addEventListener('animationend', handleAnimationEnd);
   
-  // Fallback timeout in case animationend doesn't fire (600ms for 400ms animation + buffer)
+  // Fallback timeout in case animationend doesn't fire (1000ms for 800ms animation + buffer)
   setTimeout(() => {
     if (AppState.isAnimating) {
       cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx);
     }
-  }, 600);
+  }, 1000);
 }
 
 function cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx) {
@@ -387,8 +380,8 @@ function cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx) {
   // Update UI (this will now use the correct currentPage value)
   updatePageDisplay();
   
-  // Update book height to match new page
-  updateBookHeight();
+  // No height manipulation needed - CSS flow handles it automatically
+  // The active page (position: relative) naturally sizes .book
 }
 
 function nextPage() {
@@ -721,7 +714,7 @@ function init() {
     DOM.pages[0].classList.add('active');
   }
   updatePageDisplay();
-  updateBookHeight();
+  // No updateBookHeight() call - CSS flow handles sizing automatically
   
   // Add entrance animation
   setTimeout(() => {
