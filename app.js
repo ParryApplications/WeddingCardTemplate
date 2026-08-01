@@ -380,6 +380,22 @@ function cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx) {
   // Update UI (this will now use the correct currentPage value)
   updatePageDisplay();
   
+  // Scroll to top of the new page
+  // 1. Scroll window to top
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  
+  // 2. Scroll page content to top
+  const pageContent = nextPage.querySelector('.page-content');
+  if (pageContent) {
+    pageContent.scrollTop = 0;
+  }
+  
+  // 3. Scroll events container to top (if exists on this page)
+  const eventsContainer = nextPage.querySelector('.events-container');
+  if (eventsContainer) {
+    eventsContainer.scrollTop = 0;
+  }
+  
   // No height manipulation needed - CSS flow handles it automatically
   // The active page (position: relative) naturally sizes .book
 }
