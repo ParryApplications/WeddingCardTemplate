@@ -77,7 +77,8 @@ const AppState = {
   guestData: null,
   isAudioPlaying: false,
   touchStartX: 0,
-  touchEndX: 0
+  touchEndX: 0,
+  audioFadeInterval: null
 };
 
 // ============================================
@@ -163,6 +164,11 @@ function handlePINSubmit() {
     hidePINModal();
     updateDynamicContent();
     DOM.pinError.textContent = '';
+    
+    // Auto-play music after successful PIN entry
+    setTimeout(() => {
+      autoPlayMusic();
+    }, 500); // Small delay to ensure modal is hidden
   } else {
     DOM.pinError.textContent = 'Invalid PIN. Please try again or use 9999 for demo.';
     DOM.pinInput.value = '';
@@ -327,19 +333,141 @@ function handleResize() {
 // 8. Audio Control
 // ============================================
 
+// Audio fade effect functions
+function fadeIn(audio, duration = 1000) {
+  audio.volume = 0;
+  const step = 0.05;
+  const stepTime = duration / (1 / step);
+  
+  const fadeInterval = setInterval(() => {
+    if (audio.volume < 0.95) {
+      audio.volume = Math.min(audio.volume + step, 1);
+    } else {
+      audio.volume = 1;
+      clearInterval(fadeInterval);
+    }
+  }, stepTime);
+}
+
+function fadeOut(audio, duration = 2000) {
+  const step = 0.05;
+  const stepTime = duration / (audio.volume / step);
+  
+  if (AppState.audioFadeInterval) {
+    clearInterval(AppState.audioFadeInterval);
+  }
+  
+  AppState.audioFadeInterval = setInterval(() => {
+    if (audio.volume > step) {
+      audio.volume = Math.max(audio.volume - step, 0);
+    } else {
+      audio.volume = 0;
+      clearInterval(AppState.audioFadeInterval);
+      AppState.audioFadeInterval = null;
+    }
+  }, stepTime);
+}
+
+function setupAudioFadeLoop() {
+  let hasStartedFadeOut = false;
+  
+  // Listen for when audio is about to end
+  DOM.bgMusic.addEventListener('timeupdate', () => {
+    if (!AppState.isAudioPlaying) return;
+    
+    const fadeOutDuration = 2; // Start fade out 2 seconds before end
+    const timeLeft = DOM.bgMusic.duration - DOM.bgMusic.currentTime;
+    
+    // Start fade out near the end
+    if (timeLeft <= fadeOutDuration && timeLeft > fadeOutDuration - 0.1 && !hasStartedFadeOut) {
+      hasStartedFadeOut = true;
+      fadeOut(DOM.bgMusic, 2000);
+    }
+    
+    // Reset fade out flag when track restarts
+    if (DOM.bgMusic.currentTime < 1) {
+      hasStartedFadeOut = false;
+    }
+  });
+  
+  // When audio loops back to start, fade back in
+  DOM.bgMusic.addEventListener('ended', () => {
+    if (AppState.isAudioPlaying) {
+      // Reset volume and restart with fade in
+      setTimeout(() => {
+        DOM.bgMusic.currentTime = 0;
+        fadeIn(DOM.bgMusic, 1000);
+        hasStartedFadeOut = false;
+      }, 100);
+    }
+  });
+}
+
+function autoPlayMusic() {
+  // Auto-play music after PIN entry
+  if (!AppState.isAudioPlaying) {
+    DOM.bgMusic.load();
+    DOM.bgMusic.volume = 0; // Start at 0 for fade in
+    
+    const playPromise = DOM.bgMusic.play();
+    
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          // Audio started playing successfully
+          AppState.isAudioPlaying = true;
+          DOM.playIcon.classList.add('hidden');
+          DOM.pauseIcon.classList.remove('hidden');
+          fadeIn(DOM.bgMusic, 1000); // Fade in over 1 second
+        })
+        .catch(err => {
+          console.error('Auto-play failed:', err);
+          // Silently fail - user can manually click play button
+          AppState.isAudioPlaying = false;
+          DOM.playIcon.classList.remove('hidden');
+          DOM.pauseIcon.classList.add('hidden');
+        });
+    }
+  }
+}
+
 function toggleAudio() {
   if (AppState.isAudioPlaying) {
     DOM.bgMusic.pause();
     AppState.isAudioPlaying = false;
     DOM.playIcon.classList.remove('hidden');
     DOM.pauseIcon.classList.add('hidden');
+    if (AppState.audioFadeInterval) {
+      clearInterval(AppState.audioFadeInterval);
+      AppState.audioFadeInterval = null;
+    }
   } else {
-    DOM.bgMusic.play().catch(err => {
-      console.log('Audio playback failed:', err);
-    });
-    AppState.isAudioPlaying = true;
-    DOM.playIcon.classList.add('hidden');
-    DOM.pauseIcon.classList.remove('hidden');
+    // Ensure audio is loaded before playing
+    DOM.bgMusic.load();
+    DOM.bgMusic.volume = 0; // Start at 0 for fade in
+    
+    const playPromise = DOM.bgMusic.play();
+    
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          // Audio started playing successfully
+          AppState.isAudioPlaying = true;
+          DOM.playIcon.classList.add('hidden');
+          DOM.pauseIcon.classList.remove('hidden');
+          fadeIn(DOM.bgMusic, 1000); // Fade in over 1 second
+        })
+        .catch(err => {
+          console.error('Audio playback failed:', err);
+          // Reset UI state on failure
+          AppState.isAudioPlaying = false;
+          DOM.playIcon.classList.remove('hidden');
+          DOM.pauseIcon.classList.add('hidden');
+          
+          // Show user-friendly error
+          alert('Unable to play audio. Please check your internet connection or try again.');
+        });
+    }
   }
 }
 
@@ -462,6 +590,9 @@ function init() {
   
   // Setup event listeners
   setupEventListeners();
+  
+  // Setup audio fade loop
+  setupAudioFadeLoop();
   
   // Initialize PIN and load guest data
   initializePIN();

@@ -261,14 +261,14 @@ function flipToPage(pageIndex) {
 ```javascript
 function generateWhatsAppRSVP(guestName) {
   const message = `Hello! ${guestName} confirming attendance...`;
-  const phone = "+919999999999"; // Wedding contact
+  const phone = "+919870154269"; // Wedding contact
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
 function generateEmailRSVP(guestName) {
   const subject = "Wedding RSVP - " + guestName;
   const body = "I am pleased to confirm my attendance...";
-  return `mailto:wedding@example.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:parryapplications@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 ```
 
