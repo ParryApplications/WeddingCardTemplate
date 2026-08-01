@@ -255,6 +255,8 @@ body {
     max-width: 100%;
     padding: var(--spacing-sm);
     padding-bottom: 80px;  /* Space for fixed navigation */
+    perspective: 1200px;  /* 3D perspective for flip effect */
+    perspective-origin: center center;
 }
 
 .book {
@@ -262,16 +264,16 @@ body {
     width: 100%;
     max-width: 100%;
     height: auto;
-    min-height: auto;
+    min-height: 500px;  /* Ensure minimum height for absolutely positioned pages */
+    transform-style: preserve-3d;  /* Enable 3D transforms */
 }
 
 /* ============================================
    7. Page Structure
    ============================================ */
 .page {
-    /* Mobile-only: Simple card display */
-    position: relative;
-    display: none;  /* Hide by default */
+    /* 3D page flip structure */
+    position: relative;  /* Default to relative */
     width: 100%;
     max-width: 100%;
     height: auto;
@@ -280,11 +282,37 @@ body {
     border-radius: 10px;
     box-shadow: var(--shadow-xl);
     overflow: hidden;
-    margin-bottom: var(--spacing-md);
+    backface-visibility: hidden;  /* Hide back face during flip */
+    transform-style: preserve-3d;
+    transform-origin: center center;
+    display: none;  /* Hide by default */
 }
 
 .page.active {
-    display: block;  /* Show only active page */
+    display: block;  /* Show active page */
+    position: relative;
+    z-index: 2;
+    transform: rotateY(0deg) scale(1);
+}
+
+/* Dynamic shadow overlay during flip */
+.page::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.2) 0%,
+        transparent 50%,
+        rgba(0, 0, 0, 0.2) 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+    z-index: 10;
 }
 
 .page-content {
@@ -950,6 +978,117 @@ body {
     }
 }
 
+/* ============================================
+   3D Page Flip Animations
+   ============================================ */
+
+/* Forward flip - current page exits to the left */
+@keyframes flipForwardOut {
+    0% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: rotateY(-90deg) scale(0.95);
+        opacity: 0.8;
+    }
+    100% {
+        transform: rotateY(-180deg) scale(1);
+        opacity: 0;
+    }
+}
+
+/* Forward flip - next page enters from the right */
+@keyframes flipForwardIn {
+    0% {
+        transform: rotateY(180deg) scale(1);
+        opacity: 0;
+    }
+    50% {
+        transform: rotateY(90deg) scale(0.95);
+        opacity: 0.8;
+    }
+    100% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Backward flip - current page exits to the right */
+@keyframes flipBackwardOut {
+    0% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: rotateY(90deg) scale(0.95);
+        opacity: 0.8;
+    }
+    100% {
+        transform: rotateY(180deg) scale(1);
+        opacity: 0;
+    }
+}
+
+/* Backward flip - previous page enters from the left */
+@keyframes flipBackwardIn {
+    0% {
+        transform: rotateY(-180deg) scale(1);
+        opacity: 0;
+    }
+    50% {
+        transform: rotateY(-90deg) scale(0.95);
+        opacity: 0.8;
+    }
+    100% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Animation trigger classes */
+.flip-forward-out {
+    animation: flipForwardOut 800ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    z-index: 3 !important;
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+}
+
+.flip-forward-in {
+    animation: flipForwardIn 800ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    z-index: 2 !important;
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+}
+
+.flip-backward-out {
+    animation: flipBackwardOut 800ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    z-index: 3 !important;
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+}
+
+.flip-backward-in {
+    animation: flipBackwardIn 800ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    z-index: 2 !important;
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+}
+
+/* Show shadow during flip */
+.flip-forward-out::after,
+.flip-backward-out::after {
+    opacity: 0.3;
+}
+
 
 /* ============================================
    16. Responsive Design
@@ -1021,9 +1160,9 @@ body {
         overflow-x: hidden;
     }
     
-    /* Book wrapper - remove 3D perspective */
+    /* Book wrapper - adjust 3D perspective for mobile */
     .book-wrapper {
-        perspective: none;
+        perspective: 800px;  /* Reduced perspective for mobile */
         margin: 0;
         padding: var(--spacing-sm);
         padding-bottom: 80px;
@@ -1032,44 +1171,29 @@ body {
         overflow-x: hidden;
     }
     
-    /* Book container - flexible dimensions */
+    /* Book container - maintain 3D for flip effect */
     .book {
         width: 100%;
         max-width: 100%;
         height: auto;
         min-height: auto;
-        transform-style: flat;
-        perspective: none;
+        transform-style: preserve-3d;
         overflow-x: hidden;
     }
     
-    /* Page - change to relative positioning */
+    /* Page - keep 3D positioning for animations */
     .page {
-        position: relative !important;
         width: 100%;
         height: auto;
         min-height: 500px;
-        transform: none !important;
-        transform-origin: center;
-        transform-style: flat;
-        backface-visibility: visible;
-        overflow: visible;
-        margin-bottom: var(--spacing-md);
-        display: none !important;  /* Hide all pages by default on mobile */
     }
     
-    /* Show only active page */
-    .page.active {
-        display: block !important;  /* Override to show active page */
-        position: relative !important;
-        z-index: 1;
-        transform: none !important;
-    }
-    
-    /* Hide flipped and behind pages */
-    .page.flipped,
-    .page.behind {
-        display: none !important;
+    /* Animation classes work on mobile - faster duration */
+    .flip-forward-out,
+    .flip-forward-in,
+    .flip-backward-out,
+    .flip-backward-in {
+        animation-duration: 600ms;  /* Slightly faster on mobile */
     }
     
     /* Page content - allow natural flow */

@@ -78,7 +78,9 @@ const AppState = {
   isAudioPlaying: false,
   touchStartX: 0,
   touchEndX: 0,
-  audioFadeInterval: null
+  audioFadeInterval: null,
+  isAnimating: false,  // NEW: Prevent multiple animations
+  animationDirection: null  // NEW: Track animation direction
 };
 
 // ============================================
@@ -247,7 +249,7 @@ function renderEvents() {
 }
 
 // ============================================
-// 6. Page Navigation System (Mobile-Only)
+// 6. Page Navigation System with 3D Flip Animation
 // ============================================
 
 function updatePageDisplay() {
@@ -255,11 +257,8 @@ function updatePageDisplay() {
   DOM.totalPagesSpan.textContent = AppState.totalPages;
   
   // Update button states
-  DOM.prevBtn.disabled = AppState.currentPage === 0;
-  DOM.nextBtn.disabled = AppState.currentPage === AppState.totalPages - 1;
-  
-  // Mobile-only: Show only active page
-  showMobilePage(AppState.currentPage);
+  DOM.prevBtn.disabled = AppState.currentPage === 0 || AppState.isAnimating;
+  DOM.nextBtn.disabled = AppState.currentPage === AppState.totalPages - 1 || AppState.isAnimating;
 }
 
 function showMobilePage(pageIndex) {
@@ -274,17 +273,116 @@ function showMobilePage(pageIndex) {
   });
 }
 
+// ============================================
+// 3D Page Flip Animation Controller
+// ============================================
+
+function animatePageFlip(direction) {
+  // Prevent multiple animations
+  if (AppState.isAnimating) return;
+  
+  // Validate direction
+  const currentIdx = AppState.currentPage;
+  const nextIdx = direction === 'forward' ? currentIdx + 1 : currentIdx - 1;
+  
+  // Boundary check
+  if (nextIdx < 0 || nextIdx >= AppState.totalPages) return;
+  
+  // Set animation state
+  AppState.isAnimating = true;
+  AppState.animationDirection = direction;
+  
+  // Disable navigation buttons
+  DOM.prevBtn.disabled = true;
+  DOM.nextBtn.disabled = true;
+  
+  // Get page elements
+  const currentPage = DOM.pages[currentIdx];
+  const nextPage = DOM.pages[nextIdx];
+  
+  // Prepare animation
+  prepareFlipAnimation(currentPage, nextPage, direction);
+  
+  // Execute animation
+  requestAnimationFrame(() => {
+    executeFlipAnimation(currentPage, nextPage, direction, currentIdx, nextIdx);
+  });
+}
+
+function prepareFlipAnimation(currentPage, nextPage, direction) {
+  // Enable GPU acceleration
+  currentPage.style.willChange = 'transform, opacity';
+  nextPage.style.willChange = 'transform, opacity';
+  
+  // Make next page visible (CSS animation classes will handle positioning)
+  nextPage.style.display = 'block';
+}
+
+function executeFlipAnimation(currentPage, nextPage, direction, currentIdx, nextIdx) {
+  // Remove active class from current
+  currentPage.classList.remove('active');
+  
+  // Add animation classes
+  if (direction === 'forward') {
+    currentPage.classList.add('flip-forward-out');
+    nextPage.classList.add('flip-forward-in');
+  } else {
+    currentPage.classList.add('flip-backward-out');
+    nextPage.classList.add('flip-backward-in');
+  }
+  
+  // Listen for animation end
+  const handleAnimationEnd = (event) => {
+    if (event.target === nextPage && event.animationName.includes('flip')) {
+      cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx);
+      nextPage.removeEventListener('animationend', handleAnimationEnd);
+    }
+  };
+  
+  nextPage.addEventListener('animationend', handleAnimationEnd);
+  
+  // Fallback timeout in case animationend doesn't fire
+  setTimeout(() => {
+    if (AppState.isAnimating) {
+      cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx);
+    }
+  }, 1000);
+}
+
+function cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx) {
+  // Remove animation classes
+  currentPage.classList.remove('flip-forward-out', 'flip-backward-out');
+  nextPage.classList.remove('flip-forward-in', 'flip-backward-in');
+  
+  // Update page states
+  currentPage.style.display = 'none';
+  currentPage.style.position = 'relative';
+  
+  nextPage.classList.add('active');
+  nextPage.style.position = 'relative';
+  
+  // Remove will-change
+  currentPage.style.willChange = 'auto';
+  nextPage.style.willChange = 'auto';
+  
+  // Update app state
+  AppState.currentPage = nextIdx;
+  AppState.isAnimating = false;
+  AppState.animationDirection = null;
+  
+  // Update UI
+  updatePageDisplay();
+}
+
 function nextPage() {
-  if (AppState.currentPage < AppState.totalPages - 1) {
-    AppState.currentPage++;
-    updatePageDisplay();
+  if (AppState.currentPage < AppState.totalPages - 1 && !AppState.isAnimating) {
+    animatePageFlip('forward');
   }
 }
 
 function prevPage() {
-  if (AppState.currentPage > 0) {
-    AppState.currentPage--;
-    updatePageDisplay();
+  if (AppState.currentPage > 0 && !AppState.isAnimating) {
+    animatePageFlip('backward');
   }
 }
 
@@ -601,7 +699,8 @@ function init() {
   // Initialize PIN and load guest data
   initializePIN();
   
-  // Initialize page display
+  // Initialize page display - show first page
+  showMobilePage(0);
   updatePageDisplay();
   
   // Add entrance animation
