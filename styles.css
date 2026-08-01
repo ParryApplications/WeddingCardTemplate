@@ -264,7 +264,7 @@ body {
     width: 100%;
     max-width: 100%;
     height: auto;
-    min-height: 500px;  /* Ensure minimum height for absolutely positioned pages */
+    min-height: 600px;  /* Ensure minimum height for absolutely positioned pages */
     transform-style: preserve-3d;  /* Enable 3D transforms */
 }
 
@@ -273,7 +273,9 @@ body {
    ============================================ */
 .page {
     /* 3D page flip structure */
-    position: relative;  /* Default to relative */
+    position: absolute;  /* Always absolute for proper layering */
+    top: 0;
+    left: 0;
     width: 100%;
     max-width: 100%;
     height: auto;
@@ -285,12 +287,16 @@ body {
     backface-visibility: hidden;  /* Hide back face during flip */
     transform-style: preserve-3d;
     transform-origin: center center;
-    display: none;  /* Hide by default */
+    opacity: 0;  /* Hide by default */
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
 }
 
 .page.active {
-    display: block;  /* Show active page */
-    position: relative;
+    opacity: 1;  /* Show active page */
+    visibility: visible;
+    pointer-events: auto;
     z-index: 2;
     transform: rotateY(0deg) scale(1);
 }
@@ -982,105 +988,131 @@ body {
    3D Page Flip Animations
    ============================================ */
 
-/* Forward flip - current page exits to the left */
-@keyframes flipForwardOut {
+/* Page curl effect - forward (turn page from bottom-right corner) */
+@keyframes pageCurlForward {
     0% {
-        transform: rotateY(0deg) scale(1);
+        transform: perspective(1200px) rotateY(0deg);
+        transform-origin: left center;
         opacity: 1;
+        box-shadow: 0 8px 16px rgba(128, 0, 32, 0.3);
+    }
+    25% {
+        transform: perspective(1200px) rotateY(-15deg) translateX(10px);
+        transform-origin: left center;
+        box-shadow: -5px 5px 20px rgba(0, 0, 0, 0.4);
     }
     50% {
-        transform: rotateY(-90deg) scale(0.95);
-        opacity: 0.8;
+        transform: perspective(1200px) rotateY(-90deg) translateX(20px);
+        transform-origin: left center;
+        box-shadow: -10px 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    75% {
+        transform: perspective(1200px) rotateY(-165deg) translateX(10px);
+        transform-origin: left center;
+        box-shadow: -5px 5px 20px rgba(0, 0, 0, 0.4);
     }
     100% {
-        transform: rotateY(-180deg) scale(1);
+        transform: perspective(1200px) rotateY(-180deg);
+        transform-origin: left center;
         opacity: 0;
+        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
     }
 }
 
-/* Forward flip - next page enters from the right */
-@keyframes flipForwardIn {
+/* Page reveal - forward (next page appears underneath) */
+@keyframes pageRevealForward {
     0% {
-        transform: rotateY(180deg) scale(1);
         opacity: 0;
+        transform: scale(0.95);
     }
     50% {
-        transform: rotateY(90deg) scale(0.95);
-        opacity: 0.8;
+        opacity: 0.5;
+        transform: scale(0.98);
     }
     100% {
-        transform: rotateY(0deg) scale(1);
         opacity: 1;
+        transform: scale(1);
     }
 }
 
-/* Backward flip - current page exits to the right */
-@keyframes flipBackwardOut {
+/* Page curl effect - backward (turn page back from left side) */
+@keyframes pageCurlBackward {
     0% {
-        transform: rotateY(0deg) scale(1);
-        opacity: 1;
+        transform: perspective(1200px) rotateY(-180deg);
+        transform-origin: left center;
+        opacity: 0;
+        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    }
+    25% {
+        transform: perspective(1200px) rotateY(-165deg) translateX(10px);
+        transform-origin: left center;
+        box-shadow: -5px 5px 20px rgba(0, 0, 0, 0.4);
     }
     50% {
-        transform: rotateY(90deg) scale(0.95);
-        opacity: 0.8;
+        transform: perspective(1200px) rotateY(-90deg) translateX(20px);
+        transform-origin: left center;
+        box-shadow: -10px 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    75% {
+        transform: perspective(1200px) rotateY(-15deg) translateX(10px);
+        transform-origin: left center;
+        box-shadow: -5px 5px 20px rgba(0, 0, 0, 0.4);
     }
     100% {
-        transform: rotateY(180deg) scale(1);
-        opacity: 0;
+        transform: perspective(1200px) rotateY(0deg);
+        transform-origin: left center;
+        opacity: 1;
+        box-shadow: 0 8px 16px rgba(128, 0, 32, 0.3);
     }
 }
 
-/* Backward flip - previous page enters from the left */
-@keyframes flipBackwardIn {
+/* Page hide - backward (current page fades underneath) */
+@keyframes pageHideBackward {
     0% {
-        transform: rotateY(-180deg) scale(1);
-        opacity: 0;
+        opacity: 1;
+        transform: scale(1);
     }
     50% {
-        transform: rotateY(-90deg) scale(0.95);
-        opacity: 0.8;
+        opacity: 0.5;
+        transform: scale(0.98);
     }
     100% {
-        transform: rotateY(0deg) scale(1);
-        opacity: 1;
+        opacity: 0;
+        transform: scale(0.95);
     }
 }
 
-/* Animation trigger classes */
+/* Animation trigger classes - Page curl effect */
 .flip-forward-out {
-    animation: flipForwardOut 800ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    animation: pageCurlForward 1000ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
     z-index: 3 !important;
-    display: block !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: none !important;
 }
 
 .flip-forward-in {
-    animation: flipForwardIn 800ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    animation: pageRevealForward 1000ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
     z-index: 2 !important;
-    display: block !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: none !important;
 }
 
 .flip-backward-out {
-    animation: flipBackwardOut 800ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
-    z-index: 3 !important;
-    display: block !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
+    animation: pageHideBackward 1000ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    z-index: 2 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: none !important;
 }
 
 .flip-backward-in {
-    animation: flipBackwardIn 800ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
-    z-index: 2 !important;
-    display: block !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
+    animation: pageCurlBackward 1000ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+    z-index: 3 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: none !important;
 }
 
 /* Show shadow during flip */
@@ -1176,7 +1208,7 @@ body {
         width: 100%;
         max-width: 100%;
         height: auto;
-        min-height: auto;
+        min-height: 550px;
         transform-style: preserve-3d;
         overflow-x: hidden;
     }
@@ -1188,12 +1220,12 @@ body {
         min-height: 500px;
     }
     
-    /* Animation classes work on mobile - faster duration */
+    /* Animation classes work on mobile - slightly faster duration */
     .flip-forward-out,
     .flip-forward-in,
     .flip-backward-out,
     .flip-backward-in {
-        animation-duration: 600ms;  /* Slightly faster on mobile */
+        animation-duration: 800ms;  /* Slightly faster on mobile */
     }
     
     /* Page content - allow natural flow */
@@ -1429,7 +1461,7 @@ body {
     }
     
     .book {
-        min-height: auto;
+        min-height: 500px;
     }
     
     .page {

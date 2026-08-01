@@ -271,6 +271,20 @@ function showMobilePage(pageIndex) {
       page.classList.add('active');
     }
   });
+  
+  // Update book height to match active page content
+  updateBookHeight();
+}
+
+function updateBookHeight() {
+  const activePage = DOM.pages[AppState.currentPage];
+  if (activePage) {
+    // Use setTimeout to ensure content is rendered
+    setTimeout(() => {
+      const pageHeight = activePage.scrollHeight;
+      DOM.book.style.minHeight = Math.max(pageHeight, 550) + 'px';
+    }, 50);
+  }
 }
 
 // ============================================
@@ -314,8 +328,8 @@ function prepareFlipAnimation(currentPage, nextPage, direction) {
   currentPage.style.willChange = 'transform, opacity';
   nextPage.style.willChange = 'transform, opacity';
   
-  // Make next page visible (CSS animation classes will handle positioning)
-  nextPage.style.display = 'block';
+  // Pages are already absolutely positioned, just need to make them visible
+  // The CSS classes will handle the rest
 }
 
 function executeFlipAnimation(currentPage, nextPage, direction, currentIdx, nextIdx) {
@@ -341,12 +355,12 @@ function executeFlipAnimation(currentPage, nextPage, direction, currentIdx, next
   
   nextPage.addEventListener('animationend', handleAnimationEnd);
   
-  // Fallback timeout in case animationend doesn't fire
+  // Fallback timeout in case animationend doesn't fire (1200ms for 1000ms animation + buffer)
   setTimeout(() => {
     if (AppState.isAnimating) {
       cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx);
     }
-  }, 1000);
+  }, 1200);
 }
 
 function cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx) {
@@ -354,24 +368,24 @@ function cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx) {
   currentPage.classList.remove('flip-forward-out', 'flip-backward-out');
   nextPage.classList.remove('flip-forward-in', 'flip-backward-in');
   
-  // Update page states
-  currentPage.style.display = 'none';
-  currentPage.style.position = 'relative';
-  
+  // Update page states - remove active from old, add to new
+  currentPage.classList.remove('active');
   nextPage.classList.add('active');
-  nextPage.style.position = 'relative';
   
   // Remove will-change
   currentPage.style.willChange = 'auto';
   nextPage.style.willChange = 'auto';
   
-  // Update app state
+  // Update app state FIRST before updating UI
   AppState.currentPage = nextIdx;
   AppState.isAnimating = false;
   AppState.animationDirection = null;
   
-  // Update UI
+  // Update UI (this will now use the correct currentPage value)
   updatePageDisplay();
+  
+  // Update book height to match new page
+  updateBookHeight();
 }
 
 function nextPage() {
@@ -699,9 +713,12 @@ function init() {
   // Initialize PIN and load guest data
   initializePIN();
   
-  // Initialize page display - show first page
-  showMobilePage(0);
+  // Initialize page display - show first page immediately
+  if (DOM.pages && DOM.pages.length > 0) {
+    DOM.pages[0].classList.add('active');
+  }
   updatePageDisplay();
+  updateBookHeight();
   
   // Add entrance animation
   setTimeout(() => {
