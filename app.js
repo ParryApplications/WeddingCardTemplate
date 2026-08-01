@@ -289,32 +289,34 @@ function prevPage() {
 }
 
 // ============================================
-// 7. Touch/Swipe Support
+// 7. Touch/Swipe Support (DISABLED)
 // ============================================
+// Navigation is restricted to Next/Previous buttons only
+// Touch/swipe gestures are disabled per requirements
 
-function handleTouchStart(e) {
-  AppState.touchStartX = e.changedTouches[0].screenX;
-}
+// function handleTouchStart(e) {
+//   AppState.touchStartX = e.changedTouches[0].screenX;
+// }
 
-function handleTouchEnd(e) {
-  AppState.touchEndX = e.changedTouches[0].screenX;
-  handleSwipe();
-}
+// function handleTouchEnd(e) {
+//   AppState.touchEndX = e.changedTouches[0].screenX;
+//   handleSwipe();
+// }
 
-function handleSwipe() {
-  const swipeThreshold = 30; // Optimized for mobile
-  const diff = AppState.touchStartX - AppState.touchEndX;
-  
-  if (Math.abs(diff) > swipeThreshold) {
-    if (diff > 0) {
-      // Swipe left - next page
-      nextPage();
-    } else {
-      // Swipe right - previous page
-      prevPage();
-    }
-  }
-}
+// function handleSwipe() {
+//   const swipeThreshold = 30; // Optimized for mobile
+//   const diff = AppState.touchStartX - AppState.touchEndX;
+//
+//   if (Math.abs(diff) > swipeThreshold) {
+//     if (diff > 0) {
+//       // Swipe left - next page
+//       nextPage();
+//     } else {
+//       // Swipe right - previous page
+//       prevPage();
+//     }
+//   }
+// }
 
 // ============================================
 // Handle Window Resize (Orientation Changes)
@@ -502,36 +504,38 @@ ${guestName}`;
 }
 
 // ============================================
-// 10. Keyboard Navigation
+// 10. Keyboard Navigation (DISABLED)
 // ============================================
+// Navigation is restricted to Next/Previous buttons only
+// Keyboard navigation is disabled per requirements
 
-function handleKeyPress(e) {
-  // Don't handle keyboard events when modal is open or input is focused
-  if (!DOM.pinModal.classList.contains('hidden') || document.activeElement === DOM.pinInput) {
-    return;
-  }
-  
-  switch(e.key) {
-    case 'ArrowLeft':
-    case 'ArrowUp':
-      prevPage();
-      break;
-    case 'ArrowRight':
-    case 'ArrowDown':
-    case ' ':
-      e.preventDefault();
-      nextPage();
-      break;
-    case 'Home':
-      AppState.currentPage = 0;
-      updatePageDisplay();
-      break;
-    case 'End':
-      AppState.currentPage = AppState.totalPages - 1;
-      updatePageDisplay();
-      break;
-  }
-}
+// function handleKeyPress(e) {
+//   // Don't handle keyboard events when modal is open or input is focused
+//   if (!DOM.pinModal.classList.contains('hidden') || document.activeElement === DOM.pinInput) {
+//     return;
+//   }
+//
+//   switch(e.key) {
+//     case 'ArrowLeft':
+//     case 'ArrowUp':
+//       prevPage();
+//       break;
+//     case 'ArrowRight':
+//     case 'ArrowDown':
+//     case ' ':
+//       e.preventDefault();
+//       nextPage();
+//       break;
+//     case 'Home':
+//       AppState.currentPage = 0;
+//       updatePageDisplay();
+//       break;
+//     case 'End':
+//       AppState.currentPage = AppState.totalPages - 1;
+//       updatePageDisplay();
+//       break;
+//   }
+// }
 
 // ============================================
 // 11. Event Listeners Setup
@@ -550,16 +554,16 @@ function setupEventListeners() {
     showPINModal();
   });
   
-  // Navigation events
+  // Navigation events - ONLY Next/Previous buttons are enabled
   DOM.prevBtn.addEventListener('click', prevPage);
   DOM.nextBtn.addEventListener('click', nextPage);
   
-  // Touch events for swipe
-  DOM.book.addEventListener('touchstart', handleTouchStart, { passive: true });
-  DOM.book.addEventListener('touchend', handleTouchEnd, { passive: true });
+  // Touch events for swipe - DISABLED per requirements
+  // DOM.book.addEventListener('touchstart', handleTouchStart, { passive: true });
+  // DOM.book.addEventListener('touchend', handleTouchEnd, { passive: true });
   
-  // Keyboard navigation
-  document.addEventListener('keydown', handleKeyPress);
+  // Keyboard navigation - DISABLED per requirements
+  // document.addEventListener('keydown', handleKeyPress);
   
   // Audio control
   DOM.audioToggle.addEventListener('click', toggleAudio);

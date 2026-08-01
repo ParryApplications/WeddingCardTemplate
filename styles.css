@@ -376,7 +376,7 @@ body {
 }
 
 .om-symbol {
-    font-size: 4rem;
+    font-size: 4.5rem;
     color: var(--color-gold);
     margin-bottom: var(--spacing-md);
     animation: pulse 3s ease-in-out infinite;
@@ -443,9 +443,6 @@ body {
     height: 100%;
 }
 
-.kalash-icon {
-    margin-bottom: var(--spacing-md);
-}
 
 .greeting-title {
     font-family: var(--font-heading);
@@ -817,7 +814,7 @@ body {
 }
 
 .om-small {
-    font-size: 1.5rem;
+    font-size: 2rem;
     color: var(--color-gold);
 }
 
@@ -952,6 +949,7 @@ body {
         transform: scale(1.05);
     }
 }
+
 
 /* ============================================
    16. Responsive Design
@@ -1124,7 +1122,7 @@ body {
     }
     
     .om-symbol {
-        font-size: 2.5rem;
+        font-size: 3.5rem;
     }
     
     .wedding-dates {
@@ -1353,7 +1351,7 @@ body {
     }
     
     .om-symbol {
-        font-size: 2rem;
+        font-size: 2.5rem;
     }
 }
 
