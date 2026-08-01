@@ -347,7 +347,10 @@ function executeFlipAnimation(currentPage, nextPage, direction, currentIdx, next
   
   // Listen for animation end
   const handleAnimationEnd = (event) => {
-    if (event.target === nextPage && event.animationName.includes('flip')) {
+    // Check for fade animation names
+    const isFadeAnimation = ['fadeIn', 'fadeOut'].includes(event.animationName);
+    
+    if (event.target === nextPage && isFadeAnimation) {
       cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx);
       nextPage.removeEventListener('animationend', handleAnimationEnd);
     }
@@ -355,12 +358,12 @@ function executeFlipAnimation(currentPage, nextPage, direction, currentIdx, next
   
   nextPage.addEventListener('animationend', handleAnimationEnd);
   
-  // Fallback timeout in case animationend doesn't fire (1200ms for 1000ms animation + buffer)
+  // Fallback timeout in case animationend doesn't fire (600ms for 400ms animation + buffer)
   setTimeout(() => {
     if (AppState.isAnimating) {
       cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx);
     }
-  }, 1200);
+  }, 600);
 }
 
 function cleanupFlipAnimation(currentPage, nextPage, direction, nextIdx) {
