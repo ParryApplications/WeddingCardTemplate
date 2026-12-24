@@ -1,0 +1,81 @@
+/* ==========================================================
+   Wedding details — the ONLY file you edit for event content.
+   (Guest list lives in guests.csv; see README.)
+   Imported by the browser (js/app.js) and by scripts/build.mjs.
+   ========================================================== */
+
+export default {
+  // Public URL of the deployed site (used to generate personal invite links)
+  siteUrl: 'https://weddingcard.parryapplications.com',
+
+  timeZone: 'Asia/Kolkata',
+
+  bride: {
+    name: 'Chandrika',
+    parents: 'Mr. & Mrs. Naveen Chandra Bhatt',
+    relation: 'Daughter of',
+    photo: '' // e.g. 'assets/bride.jpg' — leave empty to show a monogram
+  },
+  groom: {
+    name: 'Mohit',
+    parents: 'Mr. & Mrs. Anand Kandpal',
+    relation: 'Son of',
+    photo: ''
+  },
+
+  families: 'The Bhatt & Kandpal Families',
+  story:
+    'Two hearts, two souls, united by destiny and blessed by the divine. Join us as we begin this beautiful journey together.',
+
+  // Shown when a guest's CSV row has no personal message
+  defaultMessage:
+    'We request the pleasure of your company as we celebrate the sacred union of our children in the bonds of matrimony.',
+
+  // Events. `id` is what you reference in the "events" column of guests.csv.
+  // Use ISO times WITH the timezone offset.
+  events: [
+    {
+      id: 'haldi',
+      name: 'Haldi & Mehendi',
+      start: '2027-04-17T10:00:00+05:30',
+      end: '2027-04-17T14:00:00+05:30',
+      venue: 'The Royal Dreams',
+      address: 'Gate No. 1, Metro Station, A-1/23, Palam Dabri Main Road, opposite Dashrath Puri Metro Station, Block A, Vijay Enclave, Mahavir Enclave, New Delhi, Delhi, 110045',
+      mapUrl: 'https://maps.app.goo.gl/mivPuSTXXGkPiA3H9',
+      dress: 'Yellow & pastel'
+    },
+    {
+      id: 'sangeet',
+      name: 'Sangeet Night',
+      start: '2027-04-17T19:00:00+05:30',
+      end: '2027-04-17T23:30:00+05:30',
+      venue: 'The Royal Dreams',
+      address: 'Gate No. 1, Metro Station, A-1/23, Palam Dabri Main Road, opposite Dashrath Puri Metro Station, Block A, Vijay Enclave, Mahavir Enclave, New Delhi, Delhi, 110045',
+      mapUrl: 'https://maps.app.goo.gl/mivPuSTXXGkPiA3H9',
+      dress: 'Festive & glamorous'
+    },
+    {
+      id: 'wedding',
+      name: 'Wedding Ceremony (Pheras)',
+      start: '2027-04-18T19:00:00+05:30',
+      end: '2027-04-18T23:00:00+05:30',
+      venue: 'The Rosario',
+      address: 'RZA1/20, Dabri - Palam Rd, Block A, Vijay Enclave, Mahavir Enclave, New Delhi, Delhi, 110045',
+      mapUrl: 'https://maps.app.goo.gl/6Bn4xYBqSoiDpB9q8',
+      dress: 'Traditional Indian attire'
+    }
+  ],
+
+  dressCode: {
+    title: 'Traditional Indian Attire',
+    suggestion: 'Sarees, lehengas, sherwanis and kurtas are most welcome.'
+  },
+
+  rsvp: {
+    whatsapp: '919891942008', // country code + number, digits only. '' to hide
+    email: 'parryapplications@gmail.com', // '' to hide
+    deadline: 'April 15, 2027'
+  },
+
+  music: 'assets/music.mp3'
+};
