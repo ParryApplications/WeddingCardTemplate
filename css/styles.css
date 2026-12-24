@@ -157,7 +157,14 @@ h1, h2, h3, p { margin: 0; }
 .shloka p { font-family: 'Noto Serif Devanagari', serif; font-size: 1.7rem; color: var(--maroon); }
 .shloka small, .parents small { display: block; font-size: .75rem; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); }
 .parents { display: grid; gap: 1.5rem; padding-top: 1.75rem; border-top: 1px solid rgba(201,162,75,.5); }
-.parents p { font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; color: var(--maroon); }
+/* parent names: one per line, gold ampersand */
+.pn-block, .person__parents { display: grid; gap: .1rem; justify-items: center; margin-top: .35rem; font-family: var(--f-display); color: var(--maroon); }
+.pn { display: block; font-weight: 600; font-size: 1.2rem; line-height: 1.3; letter-spacing: .01em; }
+.pn--and { font-weight: 500; }
+.pn__amp { font-family: var(--f-script); font-style: normal; font-size: 1.35em; line-height: 1; color: var(--gold); margin-right: .2em; vertical-align: -.05em; }
+.parents > div { position: relative; }
+.parents > div p { margin-top: .5rem; }
+.person__parents .pn { font-size: 1rem; }
 
 /* ---------- couple ---------- */
 .couple { display: grid; gap: 1.5rem; justify-items: center; margin: 2.5rem 0 1.5rem; }
@@ -168,7 +175,7 @@ h1, h2, h3, p { margin: 0; }
 .avatar--photo img { border-radius: 999px 999px 14px 14px; object-position: 50% 0; transform: scale(1.08); transform-origin: 50% 25%; }
 .avatar--mono { display: grid; place-items: center; font: 500 4rem var(--f-display); color: var(--maroon); background: var(--paper); }
 .person__name { font: 600 1.7rem var(--f-display); color: var(--maroon); }
-.person__rel { color: var(--muted); font-size: .95rem; }
+.person__rel { color: var(--gold); font-style: italic; font-family: var(--f-display); font-size: .98rem; margin-top: .15rem; }
 .heart { color: #b3263e; }
 
 /* ---------- countdown ---------- */

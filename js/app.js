@@ -33,12 +33,26 @@ function dateRangeLabel(events) {
   return `${day(first)} ${month(first)} – ${day(last)} ${month(last)} ${year(last)}`;
 }
 
+// Renders "Mr. A\n& Mrs. B" as one line per parent, with a styled ampersand.
+function renderParents(node, text) {
+  node.replaceChildren(...String(text).split('\n').map((raw) => {
+    const line = el('span', 'pn');
+    const t = raw.trim();
+    if (t.startsWith('&')) {
+      line.append(el('i', 'pn__amp', '&'), document.createTextNode(' ' + t.slice(1).trim()));
+      line.classList.add('pn--and');
+    } else line.textContent = t;
+    return line;
+  }));
+}
+
 // ---------- static content from config ----------
 function bindStatic() {
   document.querySelectorAll('[data-bind]').forEach((n) => {
     const v = get(config, n.dataset.bind);
     if (v != null) n.textContent = v;
   });
+  document.querySelectorAll('[data-parents]').forEach((n) => renderParents(n, get(config, n.dataset.parents) ?? ''));
   document.title = `Wedding Invitation · ${config.bride.name} & ${config.groom.name}`;
   $('#entryTitle').replaceChildren(`${config.bride.name} `, el('span', null, '&'), ` ${config.groom.name}`);
   $('#storyText').textContent = config.story;
@@ -60,7 +74,9 @@ function personNodes(p) {
     frame.setAttribute('aria-hidden', 'true');
   }
   const cap = el('figcaption');
-  cap.append(el('h3', 'person__name', p.name), el('p', 'person__rel', `${p.relation} ${p.parents}`));
+  const parents = el('p', 'person__parents');
+  renderParents(parents, p.parents);
+  cap.append(el('h3', 'person__name', p.name), el('p', 'person__rel', p.relation), parents);
   return [frame, cap];
 }
 
