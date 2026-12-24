@@ -286,7 +286,7 @@ function startCountdown() {
 function setupRSVP() {
   const { whatsapp, email, deadline } = config.rsvp;
   const g = state.guest;
-  const who = g.guests ? `${g.name} (${g.guests} ${g.guests === 1 ? 'guest' : 'guests'})` : g.name;
+  const who = g.name;
   const couple = `${config.bride.name} & ${config.groom.name}`;
   const text = (yes) => yes
     ? `Namaste! ${who} will joyfully attend the wedding celebrations of ${couple}. We look forward to being with you!`
