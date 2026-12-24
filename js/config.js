@@ -26,7 +26,7 @@ export default {
   // Wedding hashtag, shown on the first page and in the footer ('' to hide)
   hashtag: '#MoRika',
 
-  families: 'The Bhatt & Kandpal Families',
+  families: 'The Bhatt Family',
   story:
     'Two hearts, two souls, united by destiny and blessed by the divine. Join us as we begin this beautiful journey together.',
 
