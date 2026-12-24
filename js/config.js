@@ -12,16 +12,19 @@ export default {
 
   bride: {
     name: 'Chandrika',
-    parents: 'Mr. & Mrs. Naveen Chandra Bhatt',
+    parents: 'Mr. Naveen Chandra Bhatt\n& Mrs. Lalita Bhatt',
     relation: 'Daughter of',
     photo: 'assets/brideImage.jpeg' // e.g. 'assets/bride.jpg' — leave empty to show a monogram
   },
   groom: {
     name: 'Mohit',
-    parents: 'Mr. & Mrs. Anand Kandpal',
+    parents: 'Mr. Anand Kandpal\n& Mrs. Pushpa Kandpal',
     relation: 'Son of',
     photo: 'assets/groomImage.jpeg'
   },
+
+  // Wedding hashtag, shown on the first page and in the footer ('' to hide)
+  hashtag: '#MoRika',
 
   families: 'The Bhatt & Kandpal Families',
   story:
