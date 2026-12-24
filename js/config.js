@@ -14,13 +14,13 @@ export default {
     name: 'Chandrika',
     parents: 'Mr. & Mrs. Naveen Chandra Bhatt',
     relation: 'Daughter of',
-    photo: '' // e.g. 'assets/bride.jpg' — leave empty to show a monogram
+    photo: 'assets/brideImage.jpeg' // e.g. 'assets/bride.jpg' — leave empty to show a monogram
   },
   groom: {
     name: 'Mohit',
     parents: 'Mr. & Mrs. Anand Kandpal',
     relation: 'Son of',
-    photo: ''
+    photo: 'assets/groomImage.jpeg'
   },
 
   families: 'The Bhatt & Kandpal Families',
@@ -31,12 +31,16 @@ export default {
   defaultMessage:
     'We request the pleasure of your company as we celebrate the sacred union of our children in the bonds of matrimony.',
 
+  // Sticker shown at the bottom of every event card. Set to '' to hide everywhere,
+  // or add `food: false` to a single event to hide it there.
+  foodLabel: 'Food Available',
+
   // Events. `id` is what you reference in the "events" column of guests.csv.
   // Use ISO times WITH the timezone offset.
   events: [
     {
       id: 'haldi',
-      name: 'Haldi & Mehendi',
+      name: 'Haldi',
       start: '2027-04-17T10:00:00+05:30',
       end: '2027-04-17T14:00:00+05:30',
       venue: 'The Royal Dreams',
@@ -46,8 +50,8 @@ export default {
     },
     {
       id: 'sangeet',
-      name: 'Sangeet Night',
-      start: '2027-04-17T19:00:00+05:30',
+      name: 'Sangeet & Mehendi Night',
+      start: '2027-04-17T15:00:00+05:30',
       end: '2027-04-17T23:30:00+05:30',
       venue: 'The Royal Dreams',
       address: 'Gate No. 1, Metro Station, A-1/23, Palam Dabri Main Road, opposite Dashrath Puri Metro Station, Block A, Vijay Enclave, Mahavir Enclave, New Delhi, Delhi, 110045',
@@ -58,7 +62,8 @@ export default {
       id: 'wedding',
       name: 'Wedding Ceremony (Pheras)',
       start: '2027-04-18T19:00:00+05:30',
-      end: '2027-04-18T23:00:00+05:30',
+      end: '2027-04-19T07:00:00+05:30',
+      endLabel: 'Under the shade of the stars', // shown instead of the end time (calendar still uses `end`)
       venue: 'The Rosario',
       address: 'RZA1/20, Dabri - Palam Rd, Block A, Vijay Enclave, Mahavir Enclave, New Delhi, Delhi, 110045',
       mapUrl: 'https://maps.app.goo.gl/6Bn4xYBqSoiDpB9q8',

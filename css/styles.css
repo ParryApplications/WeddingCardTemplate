@@ -139,6 +139,12 @@ h1, h2, h3, p { margin: 0; }
 .scroll-cue { position: absolute; bottom: 34px; left: 50%; width: 26px; height: 42px; margin-left: -13px; border: 1.5px solid var(--gold-light); border-radius: 14px; }
 .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--gold-light); animation: cue 1.8s infinite; }
 
+/* ---------- Ganesh Ji medallion ---------- */
+.ganesh { margin: 0 auto 1.4rem; display: grid; justify-items: center; gap: .6rem; }
+.ganesh svg { width: clamp(120px, 34vw, 164px); height: auto; filter: drop-shadow(0 0 18px rgba(201,162,75,.45)); animation: glow 4s ease-in-out infinite; }
+.ganesh figcaption { font-family: 'Noto Serif Devanagari', serif; color: var(--gold-light); font-size: 1.05rem; letter-spacing: .04em; }
+@keyframes glow { 50% { filter: drop-shadow(0 0 28px rgba(232,207,138,.7)); } }
+
 /* ---------- greeting ---------- */
 .vip { display: inline-block; margin-top: 1rem; padding: .35rem 1rem; border: 1px solid var(--gold); border-radius: 999px; color: var(--maroon); font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; background: rgba(201,162,75,.12); }
 .guest-count { margin-top: 1rem; color: var(--muted); font-style: italic; }
@@ -153,6 +159,8 @@ h1, h2, h3, p { margin: 0; }
 .person { margin: 0; }
 .avatar { width: 150px; height: 150px; margin: 0 auto 1rem; border-radius: 50%; border: 3px solid var(--gold); padding: 5px; background: var(--ivory); overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.avatar--photo { width: 172px; height: 232px; border-radius: 999px 999px 20px 20px; box-shadow: 0 10px 28px rgba(92,15,31,.22); }
+.avatar--photo img { border-radius: 999px 999px 14px 14px; object-position: 50% 0; transform: scale(1.08); transform-origin: 50% 25%; }
 .avatar--mono { display: grid; place-items: center; font: 500 4rem var(--f-display); color: var(--maroon); background: var(--paper); }
 .person__name { font: 600 1.7rem var(--f-display); color: var(--maroon); }
 .person__rel { color: var(--muted); font-size: .95rem; }
@@ -177,6 +185,8 @@ h1, h2, h3, p { margin: 0; }
 .event__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
 .chip { min-height: 40px; padding: .45rem 1rem; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--maroon); font: 500 .8rem var(--f-body); letter-spacing: .08em; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
 .chip:hover { background: var(--gold); }
+
+.sticker { display: inline-flex; align-items: center; gap: .4rem; margin-top: .9rem; padding: .3rem .85rem; border-radius: 999px; background: linear-gradient(135deg, #e3c26e, #c0952f); color: var(--maroon); font: 400 .74rem var(--f-body); letter-spacing: .14em; text-transform: uppercase; transform: rotate(0deg); box-shadow: 0 3px 8px rgba(92,15,31,.2), inset 0 0 0 1px rgba(255,255,255,.35); }
 
 /* ---------- RSVP / footer ---------- */
 .rsvp-actions { display: flex; flex-wrap: wrap; gap: .9rem; justify-content: center; margin-top: 2rem; }

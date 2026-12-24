@@ -51,7 +51,7 @@ function bindStatic() {
 function personNodes(p) {
   let frame;
   if (p.photo) {
-    frame = el('div', 'avatar');
+    frame = el('div', 'avatar avatar--photo');
     const img = el('img');
     img.src = p.photo; img.alt = p.name; img.loading = 'lazy'; img.decoding = 'async';
     frame.append(img);
@@ -188,7 +188,7 @@ function renderEvents() {
     const body = el('div', 'event__body');
     body.append(
       el('h3', 'event__name', ev.name),
-      el('p', 'event__time', `${fmtDate.format(s)} · ${fmtTime.format(s)}${ev.end ? ' – ' + fmtTime.format(e) : ''}`),
+      el('p', 'event__time', `${fmtDate.format(s)} · ${fmtTime.format(s)}${ev.endLabel ? ' – ' + ev.endLabel : ev.end ? ' – ' + fmtTime.format(e) : ''}`),
       el('p', 'event__venue', ev.venue),
     );
     if (ev.address) body.append(el('p', 'event__addr', ev.address));
@@ -201,9 +201,24 @@ function renderEvents() {
     cal.addEventListener('click', () => downloadICS(ev));
     actions.append(map, cal);
     body.append(actions);
+    if (config.foodLabel && ev.food !== false) body.append(foodSticker(config.foodLabel));
     li.append(date, body);
     return li;
   }));
+}
+
+function foodSticker(label) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('fill', 'currentColor');
+  path.setAttribute('d', 'M7 2v9a2 2 0 0 0 1.5 1.94V22h2v-9.06A2 2 0 0 0 12 11V2h-1.5v6h-1V2H8v6H7.5V2H7zm9.5 0C14.6 3.4 14 6 14 8.5c0 2 .9 3.2 2.5 3.5V22h2V2h-2z');
+  svg.append(path);
+  const tag = el('p', 'sticker');
+  tag.append(svg, document.createTextNode(label));
+  return tag;
 }
 
 // ---------- calendar (.ics) ----------
